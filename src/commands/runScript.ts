@@ -34,10 +34,14 @@ export function builder(yargs: Argv<RunArgv>): Argv {
 }
 
 export async function handler(argv: ArgumentsCamelCase<RunArgv>) {
+	const delimiterIndex = process.argv.findIndex((arg) => arg == "--");
+	const delimitedArgv = delimiterIndex !== -1 ? process.argv.slice(delimiterIndex + 1) : undefined;
 	const orchestra = await Orchestra.fromFileConfig(argv.config).catch(() => {
 		logger.error(`Failed to find config file at ${argv.config}`);
 		process.exit(1);
 	});
 
-	await orchestra.runScripts(argv.script);
+	await orchestra.runScripts(argv.script, delimitedArgv).catch((code) => {
+		logger.error(`Failed to run script: exit code ${code}`);
+	});
 }

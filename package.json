@@ -1,7 +1,8 @@
 {
-  "name": "orchestra",
-  "version": "0.1.0",
+  "name": "rbxts-orchestra",
+  "version": "0.1.1",
   "description": "A build orchestrator.",
+  "main": "src/index.ts",
   "bin": {
     "orchestra": "./bin/run"
   },
@@ -11,7 +12,8 @@
   },
   "files": [
     "dist",
-    "bin/run"
+    "bin/run",
+    "src"
   ],
   "scripts": {
     "build": "tsup-node && tsc",
@@ -44,8 +46,9 @@
   },
   "dependencies": {
     "consola": "^3.2.3",
+    "jiti": "^2.6.1",
     "picocolors": "^1.0.1",
-    "yargs": "^17.7.2",
-    "jiti": "^2.6.1"
+    "rbxts-orchestra": "^0.1.0",
+    "yargs": "^17.7.2"
   }
 }

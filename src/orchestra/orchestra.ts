@@ -2,7 +2,7 @@ import assert from "assert";
 import { createJiti } from "jiti";
 import { resolve } from "path";
 
-import { Environments, MaybeValue, OrchestraConfig, PlaceConfig, resolveValue } from "./config";
+import { Environments, MaybeValue, OrchestraConfig, resolveValue } from "./config";
 
 const jiti = createJiti(__filename);
 
@@ -36,9 +36,13 @@ export class Orchestra<E extends Environments> {
 		assert(this!.environment, `Orchestra confiag is invalid, no default or otherwise valid environments provided`);
 	}
 
-	public async runScripts(scriptName: keyof PlaceConfig<E>["scripts"]) {
+	public async runScripts(scriptName: string, argv?: string[]) {
+		await this.resolveConfig(this.config.scripts?.prepare)?.(this, undefined, argv);
+
+		await this.resolveConfig(this.config.scripts?.[scriptName])?.(this, undefined, argv);
+
 		for (const place of this.config.places) {
-			await this.resolveConfig(place.scripts[scriptName])?.(this, place);
+			await this.resolveConfig(place.scripts[scriptName])?.(this, place, argv);
 		}
 	}
 

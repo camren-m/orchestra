@@ -33,7 +33,11 @@ export function env<V extends Record<string, unknown>>(values: V) {
 	};
 }
 
-export type Script<E extends Environments> = (orchestra: Orchestra<E>, place: PlaceConfig<E>) => Promise<void> | void;
+export type Script<E extends Environments> = (
+	orchestra: Orchestra<E>,
+	place?: PlaceConfig<E>,
+	argv?: string[],
+) => Promise<void> | void;
 
 /**
  * A configuration for a place managed by an Orchestra
@@ -91,6 +95,13 @@ export interface OrchestraConfig<E extends Environments> {
 	 * Available environments
 	 */
 	environments: E;
+
+	scripts?: {
+		/**
+		 * Callback that runs before any scripts are run
+		 */
+		prepare?: MaybeValue<E, Script<E>>;
+	} & Record<string, MaybeValue<E, Script<E>>>;
 
 	/**
 	 * Places in this experience
