@@ -1,0 +1,51 @@
+{
+  "name": "orchestra",
+  "version": "0.1.0",
+  "description": "A build orchestrator.",
+  "bin": {
+    "orchestra": "./bin/run"
+  },
+  "directories": {
+    "lib": "src",
+    "bin": "bin"
+  },
+  "files": [
+    "dist",
+    "bin/run"
+  ],
+  "scripts": {
+    "build": "tsup-node && tsc",
+    "build:watch": "tsup-node --watch",
+    "clean": "rimraf dist",
+    "compile": "tsc",
+    "format": "prettier . --check",
+    "format:fix": "prettier . --write",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "start": "ts-node ./bin/run.ts",
+    "start:node": "node ./bin/run",
+    "prepublish": "npm run build"
+  },
+  "devDependencies": {
+    "@tsconfig/node20": "^20.1.4",
+    "@types/node": "^20.12.12",
+    "@types/yargs": "^17.0.32",
+    "eslint": "^9.39.2",
+    "eslint-config-prettier": "^10.1.8",
+    "eslint-plugin-import": "^2.32.0",
+    "eslint-plugin-prettier": "^5.5.4",
+    "eslint-plugin-unused-imports": "^4.3.0",
+    "prettier": "^3.7.4",
+    "rimraf": "^5.0.7",
+    "ts-node": "^10.9.2",
+    "tsup": "^8.0.2",
+    "typescript": "^5.5.3",
+    "typescript-eslint": "^8.51.0"
+  },
+  "dependencies": {
+    "consola": "^3.2.3",
+    "picocolors": "^1.0.1",
+    "yargs": "^17.7.2",
+    "jiti": "^2.6.1"
+  }
+}
