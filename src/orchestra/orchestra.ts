@@ -33,7 +33,7 @@ export class Orchestra<E extends Environments> {
 				this.environment = environmentName;
 			}
 		}
-		assert(this!.environment, `Orchestra confiag is invalid, no default or otherwise valid environments provided`);
+		assert(this!.environment, `Orchestra config is invalid, no default or otherwise valid environments provided`);
 	}
 
 	public async runScripts(scriptName: string, argv?: string[]): Promise<boolean> {
