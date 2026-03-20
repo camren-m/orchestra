@@ -41,8 +41,14 @@ export async function handler(argv: ArgumentsCamelCase<RunArgv>) {
 		process.exit(1);
 	});
 
-	await orchestra.runScripts(argv.script, delimitedArgv).catch((code) => {
-		logger.error(`Failed to run script: exit code ${code}`);
-		process.exit(code);
+	const anyScriptRan = await orchestra.runScripts(argv.script, delimitedArgv).catch((err) => {
+		const formattedErr = typeof err == "number" ? `exit code ${err}` : err;
+		logger.error(`Failed to run script: ${formattedErr}`);
+		process.exit(typeof err == "number" ? err : 1);
 	});
+
+	if (!anyScriptRan) {
+		logger.error(`No scripts by the name of "${argv.script}" found`);
+		process.exit(1);
+	}
 }
