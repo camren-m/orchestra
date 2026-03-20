@@ -43,5 +43,6 @@ export async function handler(argv: ArgumentsCamelCase<RunArgv>) {
 
 	await orchestra.runScripts(argv.script, delimitedArgv).catch((code) => {
 		logger.error(`Failed to run script: exit code ${code}`);
+		process.exit(code);
 	});
 }
