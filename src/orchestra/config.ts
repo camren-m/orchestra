@@ -33,11 +33,17 @@ export function env<V extends Record<string, unknown>>(values: V) {
 	};
 }
 
-export type Script<E extends Environments> = (
+export interface ScriptConfig {
+	skipPrepare: boolean;
+}
+
+export type ScriptCallback<E extends Environments, T = void> = (
 	orchestra: Orchestra<E>,
 	place?: PlaceConfig<E>,
 	argv?: string[],
-) => Promise<void> | void;
+) => Promise<T> | T;
+
+export type Script<E extends Environments, T = void> = [ScriptConfig, ScriptCallback<E, T>] | ScriptCallback<E, T>;
 
 /**
  * A configuration for a place managed by an Orchestra

@@ -1,7 +1,7 @@
 import { spawn } from "child_process";
 import { resolve } from "path";
 
-import { Environments, PlaceConfig, Script, val, Value } from "../orchestra/config";
+import { Environments, PlaceConfig, Script, Value } from "../orchestra/config";
 import { Orchestra } from "../orchestra/orchestra";
 
 interface SpawnConfig {
@@ -13,11 +13,21 @@ interface SpawnConfig {
 	 * Whether to ignore a non-zero exit code
 	 */
 	ignoreNonZeroExitCode: boolean;
+	/**
+	 * Whether to skip the prepare script before running this process
+	 */
+	skipPrepare: boolean;
+	/**
+	 * Additional arguments to pass to the process
+	 */
+	argv: string[];
 }
 
 const DEFAULT_SPAWN_CONFIG: SpawnConfig = {
 	waitForExit: true,
 	ignoreNonZeroExitCode: false,
+	skipPrepare: false,
+	argv: [],
 };
 
 function generateEnv<E extends Environments>(
@@ -40,14 +50,13 @@ export function sh<E extends Environments>(cmd: string, config: Partial<SpawnCon
 		...config,
 	};
 
-	return val((orchestra, place, argv = []) => {
-		return new Promise((resolvePromise, reject) => {
-			const child = spawn(`${cmd}`, argv, {
+	const scriptCallback: Script<E> = (orchestra, place, argv = []) => {
+		return new Promise<void>((resolvePromise, reject) => {
+			const child = spawn(`${cmd}`, [...argv, ...fullConfig.argv], {
 				cwd: place ? resolve(orchestra.resolveConfig(place.rootDir)) : undefined,
 				stdio: "inherit",
 				env: generateEnv(orchestra, place),
 			});
-
 			if (fullConfig.waitForExit) {
 				child.on("exit", (code) => {
 					if (code !== 0 && !fullConfig.ignoreNonZeroExitCode) reject(code);
@@ -57,7 +66,14 @@ export function sh<E extends Environments>(cmd: string, config: Partial<SpawnCon
 				resolvePromise();
 			}
 		});
-	});
+	};
+
+	return () => [
+		{
+			skipPrepare: fullConfig.skipPrepare,
+		},
+		scriptCallback,
+	];
 }
 export function script<E extends Environments>(path: string, config: Partial<SpawnConfig> = {}): Value<E, Script<E>> {
 	return sh(`${resolve(path)}`, config);
